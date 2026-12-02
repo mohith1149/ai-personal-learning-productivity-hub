@@ -1,13 +1,14 @@
 """SQLAlchemy engine/session setup. Portable between SQLite and PostgreSQL."""
 from collections.abc import Generator
 from datetime import UTC, datetime
+from pathlib import Path
 
 from sqlalchemy import DateTime, MetaData, create_engine, event
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.types import TypeDecorator
 
-from app.config import DATA_DIR, get_settings
+from app.config import get_settings
 
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",
@@ -49,8 +50,10 @@ def make_engine(url: str) -> Engine:
     connect_args = {}
     if url.startswith("sqlite"):
         connect_args["check_same_thread"] = False
-        if ":memory:" not in url and url != "sqlite://":
-            DATA_DIR.mkdir(parents=True, exist_ok=True)
+        path = make_url(url).database
+        if path and path != ":memory:":
+            # the folder of THIS database file: in a container it is /data, and the app folder is not writable
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
     eng = create_engine(url, connect_args=connect_args, pool_pre_ping=True)
     if url.startswith("sqlite"):
 

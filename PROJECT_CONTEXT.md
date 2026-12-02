@@ -703,7 +703,7 @@ Reviewer items 1, 3 and 5 (item 8, peak focus hours, was done in Phase 12).
 - **Weekly e-mail** (item 3) already existed (`weekly_report`, with a test-send); it now includes the share link while sharing is on.
 - **Containers** (item 1): `backend/Dockerfile` (python 3.11-slim, non-root, `/data` volume, migrates then serves, health check), `frontend/Dockerfile`
   (node build, nginx), `frontend/nginx.conf` (forwards `/api` and `/share`, SPA fallback), `docker-compose.yml` (volume `hub-data`, port 8080, env
-  overrides for the database path and public URL). **Not built or run on the author's machine: no `docker` command was available while writing it.**
+  overrides for the database path and public URL). First built and run on 2026-12-02 (Docker Desktop, WSL 2). That run found one bug, fixed: `make_engine` created the app's own `data` folder even when `DATABASE_URL` pointed elsewhere, so the non-root container could not start; it now creates the folder of the database file in the URL (`tests/test_database_dir.py`).
 - Vite dev proxy forwards `/share` too. Migration `dcf3313dd4c4` adds `user_settings.share_token` (unique). Tests: `tests/test_phase11.py` (16),
   `src/test/phase11.test.tsx` (6).
 
